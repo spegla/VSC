@@ -15,6 +15,9 @@ New-SPOSite `
     -Url $SiteUrl `
     -Title $SiteName `
     -Owner $Owner `
-    -Template "STS#3" `
+    -TimeZoneId 2 ` # Sets the regional time zone to London (GMT / BST with automatic daylight saving)
+    -Template "SITEPAGEPUBLISHING#0" `
     -StorageQuota 105222
+    -LocaleId 1033 ` # Sets the regional locale to English (United Kingdom)2057 so dates default to DD/MM/YYYY (change to 1033 if you prefer MM/DD/YYYY)
+    -NoWait #Returns your PowerShell prompt immediately while SharePoint finishes 
     
