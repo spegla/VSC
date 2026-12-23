@@ -12,28 +12,27 @@
 $TenantId = "5b5ce690-c127-44b6-bfec-2df9a337fbb1"
 $ClientId = "93059635-7ec4-4c8a-a999-a993c62cdfad"
 
-# Use the SECRET VALUE, not Secret ID
-$ClientSecret = 'Your-Actual-Secret'
+#---- ONE-TIME SETUP (run once, then comment out) --------------------------
+# 1. Create a self-signed certificate in your user certificate store and export the public part (.cer)
+# $cert = New-SelfSignedCertificate -Subject "CN=SPO-VersionCleanup" `
+#     -CertStoreLocation "Cert:\CurrentUser\My" -KeyExportPolicy Exportable `
+#     -KeySpec Signature -KeyLength 2048 -HashAlgorithm SHA256 -NotAfter (Get-Date).AddYears(2)
+# Export-Certificate -Cert $cert -FilePath "C:\Temp\SPO-VersionCleanup.cer"
+# $cert.Thumbprint     # copy this into $Thumbprint below
+#
+# 2. Entra admin center > App registrations > (this ClientId) > Certificates & secrets
+#    > Certificates > Upload certificate > C:\Temp\SPO-VersionCleanup.cer
+# 3. API permissions > Add > SharePoint > Application permissions > Sites.FullControl.All
+#    > Grant admin consent
+#---------------------------------------------------------------------------
 
-$TokenUri = "https://login.microsoftonline.com/$TenantId/oauth2/v2.0/token"
+$Thumbprint = "<CERT-THUMBPRINT>"   # cert must be in Cert:\CurrentUser\My on this machine
 
-$Body = @{
-    client_id     = $ClientId
-    client_secret = $ClientSecret
-    scope         = "https://graph.microsoft.com/.default"
-    grant_type    = "client_credentials"
-}
+# Connect to SharePoint Online Admin with the certificate (no password / secret)
+Connect-SPOService -Url "https://eeft-admin.sharepoint.com" `
+    -ClientId $ClientId -TenantId $TenantId -CertificateThumbprint $Thumbprint
 
-$TokenResponse = Invoke-RestMethod `
-    -Method POST `
-    -Uri $TokenUri `
-    -Body $Body `
-    -ContentType "application/x-www-form-urlencoded"
-
-$AccessToken = $TokenResponse.access_token
-
-Write-Host "Token received successfully"
-Write-Host "Expires in: $($TokenResponse.expires_in) seconds"
+Write-Host "Connected to SPO admin with certificate" -ForegroundColor Green
 
 #2  Check the configured versioning policy first
 Import-Module Microsoft.Online.SharePoint.PowerShell `

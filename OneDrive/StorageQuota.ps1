@@ -8,6 +8,8 @@ Import-Module Microsoft.Online.SharePoint.PowerShell -Force
 Connect-SPOService -Url https://eeft-admin.sharepoint.com
 
 $User = "CDyrcz@euronetworldwide.com"
+$User = "mstengel@euronetworldwide.com"
+
 
 $OneDrive = Get-SPOSite -IncludePersonalSite $true -Limit All |
     Where-Object { $_.Owner -eq $User }
